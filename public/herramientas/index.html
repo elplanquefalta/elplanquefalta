@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Herramientas gratis · El Plan Que Falta</title>
-<meta name="description" content="Comparador de tarjetas de crédito, test de perfil de inversor y calculadora de libertad financiera. Gratis y sin registro.">
+<title>Herramientas y prompts gratis · El Plan Que Falta</title>
+<meta name="description" content="Calculadoras, comparador de tarjetas, test de perfil de inversor y prompts para ordenar tu dinero con IA. Gratis y sin registro.">
 <link rel="canonical" href="https://elplanquefalta.com/herramientas/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
 <meta property="og:site_name" content="El Plan Que Falta">
-<meta property="og:title" content="Herramientas gratis · El Plan Que Falta">
-<meta property="og:description" content="Comparador de tarjetas de crédito, test de perfil de inversor y calculadora de libertad financiera. Gratis y sin registro.">
+<meta property="og:title" content="Herramientas y prompts gratis · El Plan Que Falta">
+<meta property="og:description" content="Calculadoras, comparador de tarjetas, test de perfil de inversor y prompts para ordenar tu dinero con IA. Gratis y sin registro.">
 <meta property="og:url" content="https://elplanquefalta.com/herramientas/">
 <meta name="theme-color" content="#1E2620">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
-<link rel="stylesheet" href="/site.css?v=20261110m1">
+<link rel="stylesheet" href="/site.css?v=20261207p1">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -38,7 +38,14 @@
 <div class="cabeza">
 <span class="insignia">Gratis y sin registro</span>
 <h1>Tus <span class="dorado">Herramientas</span></h1>
-<p class="sub">Calculadoras, tests y recursos para que hagas la cuenta con tus números. Ves tu resultado al momento.</p>
+<p class="sub">Calculadoras, tests y prompts para que hagas la cuenta con tus números.</p>
+<div class="secciones" role="tablist" aria-label="Sección">
+<button type="button" role="tab" id="t-herr" aria-controls="sec-herr" aria-selected="true" data-sec="herr">Herramientas</button>
+<button type="button" role="tab" id="t-prompts" aria-controls="sec-prompts" aria-selected="false" data-sec="prompts">Prompts</button>
+</div>
+</div>
+
+<div class="seccion" id="sec-herr" role="tabpanel" aria-labelledby="t-herr">
 <div class="pestanas" role="tablist" aria-label="Tipo de herramienta">
 <button type="button" role="tab" aria-selected="true" data-tab="calc">Calculadoras y tests</button>
 <button type="button" role="tab" aria-selected="false" data-tab="rec">Recursos</button>
@@ -46,6 +53,16 @@
 <label class="oculto" for="buscar">Buscar herramienta</label>
 <input class="buscar" id="buscar" type="search" placeholder="Busca: tarjetas, retiro, inversión...">
 </div>
+
+<div class="seccion" id="sec-prompts" role="tabpanel" aria-labelledby="t-prompts" hidden>
+<label class="oculto" for="buscar-p">Buscar prompt</label>
+<input class="buscar" id="buscar-p" type="search" placeholder="Busca: gastos, aguinaldo, calendario...">
+<div class="cats" aria-label="Categorías">
+<button type="button" aria-pressed="true" data-cat="">Todos</button>
+<button type="button" aria-pressed="false" data-cat="Gastos y presupuesto">Gastos y presupuesto</button>
+</div>
+</div>
+
 <div class="rejilla" id="rejilla">
 <a class="tarjeta" href="/herramientas/sat/" data-cat="calc" data-k="sat impuestos isr devolucion deducciones declaracion anual ppr 151 185">
 <div class="img"><img src="/img/h-sat.jpg" alt="Pila de hojas color crema con un clip dorado y monedas" width="1600" height="893"><span class="tag">Calculadora</span></div>
@@ -88,8 +105,18 @@
 </div>
 </a>
 </div>
+<div class="rejilla" id="rejilla-p" hidden>
+<a class="tarjeta" href="/herramientas/prompts/gastos-anuales/" data-cat="Gastos y presupuesto" data-k="gastos anuales irregulares predial refrendo tenencia aguinaldo presupuesto calendario apartar ahorro claude ia 2027">
+<div class="img"><img src="/img/p-gastos-anuales.jpg" alt="Calendario de escritorio con hojas color crema junto a monedas doradas, en fondo verde oscuro" width="1600" height="893"><span class="tag">Prompts</span></div>
+<div class="cuerpo">
+<h3>Que los gastos del año no te agarren sin dinero</h3>
+<p>5 pasos con Claude para armar tu plan de gastos anuales de 2027 y dejarlo en tu calendario.</p>
+<div class="ir">Ver los prompts →</div>
+</div>
+</a>
+</div>
 <p class="vacio" id="vacio">No encontré nada con esa búsqueda.</p>
-<p class="pronto">Próximamente: descargables.</p>
+<p class="pronto" id="pronto">Próximamente: descargables.</p>
 <div class="caja-cta">
 <h2>¿Quieres esto en tu correo?</h2>
 <p>Cada martes: las noticias de dinero que sí te pegan en el bolsillo, las tasas de la semana y una cosa concreta para hacer.</p>
@@ -125,18 +152,33 @@
 </footer>
 <script>
 (function () {
-  var tab = 'calc', q = '';
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  var sec = 'herr', tab = 'calc', q = '', cat = '', qp = '';
   var cards = [].slice.call(document.querySelectorAll('#rejilla .tarjeta'));
-  var vacio = document.getElementById('vacio');
+  var pcards = [].slice.call(document.querySelectorAll('#rejilla-p .tarjeta'));
+  var vacio = document.getElementById('vacio'), pronto = document.getElementById('pronto');
+  function coincide(c, t) { return !t || norm(c.textContent + ' ' + (c.dataset.k || '')).indexOf(t) !== -1; }
   function pinta() {
     var n = 0;
-    cards.forEach(function (c) {
-      var ok = (q ? true : c.dataset.cat === tab) && (c.textContent + ' ' + (c.dataset.k || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(q) !== -1;
-      c.style.display = ok ? '' : 'none';
-      if (ok) n++;
-    });
+    if (sec === 'herr') {
+      cards.forEach(function (c) { var ok = (q ? true : c.dataset.cat === tab) && coincide(c, q); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    } else {
+      pcards.forEach(function (c) { var ok = (!cat || c.dataset.cat === cat) && coincide(c, qp); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    }
     vacio.style.display = n ? 'none' : 'block';
   }
+  function abre(s, cambiaHash) {
+    sec = s;
+    document.querySelectorAll('.secciones button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.sec === s ? 'true' : 'false'); });
+    document.getElementById('sec-herr').hidden = s !== 'herr';
+    document.getElementById('rejilla').hidden = s !== 'herr';
+    document.getElementById('sec-prompts').hidden = s !== 'prompts';
+    document.getElementById('rejilla-p').hidden = s !== 'prompts';
+    pronto.style.display = s === 'herr' ? '' : 'none';
+    if (cambiaHash && history.replaceState) history.replaceState(null, '', s === 'prompts' ? '#prompts' : location.pathname);
+    pinta();
+  }
+  document.querySelectorAll('.secciones button').forEach(function (b) { b.addEventListener('click', function () { abre(b.dataset.sec, true); }); });
   document.querySelectorAll('.pestanas button').forEach(function (b) {
     b.addEventListener('click', function () {
       tab = b.dataset.tab;
@@ -144,8 +186,17 @@
       pinta();
     });
   });
-  document.getElementById('buscar').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); pinta(); });
-  pinta();
+  document.querySelectorAll('.cats button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cat = b.dataset.cat;
+      document.querySelectorAll('.cats button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      pinta();
+    });
+  });
+  document.getElementById('buscar').addEventListener('input', function (e) { q = norm(e.target.value.trim()); pinta(); });
+  document.getElementById('buscar-p').addEventListener('input', function (e) { qp = norm(e.target.value.trim()); pinta(); });
+  window.addEventListener('hashchange', function () { abre(location.hash === '#prompts' ? 'prompts' : 'herr', false); });
+  abre(location.hash === '#prompts' ? 'prompts' : 'herr', false);
 })();
 </script>
 </body>

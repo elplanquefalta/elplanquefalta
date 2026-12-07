@@ -29,7 +29,7 @@ def head(title, desc, path):
 <meta property="og:url" content="https://elplanquefalta.com{path}">
 <meta name="theme-color" content="#1E2620">
 {FONTS}
-<link rel="stylesheet" href="/site.css?v=20261110m1">
+<link rel="stylesheet" href="/site.css?v=20261207p1">
 <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -241,15 +241,48 @@ HCARDS = "\n".join([
           "Reto Claridad Financiera", "Regístrate en el formulario para participar.", "Ir al registro", ext=True, k="reto presupuesto gastos claridad"),
 ])
 
-herr = head("Herramientas gratis · El Plan Que Falta",
-            "Comparador de tarjetas de crédito, test de perfil de inversor y calculadora de libertad financiera. Gratis y sin registro.",
+# ---------- Prompts (cuerpo en sitio/prompts/<slug>.html; los prompts van como texto plano dentro de <pre class="txt">) ----------
+# Para agregar un paquete: guarda su cuerpo en sitio/prompts/<slug>.html, su foto en assets/<img> y añade su entrada AL INICIO.
+PROMPTS = [
+    dict(slug="gastos-anuales", cat="Gastos y presupuesto", img="p-gastos-anuales.jpg",
+         alt="Calendario de escritorio con hojas color crema junto a monedas doradas, en fondo verde oscuro",
+         titulo="Que los gastos del año no te agarren sin dinero",
+         desc="5 pasos con Claude para armar tu plan de gastos anuales de 2027 y dejarlo en tu calendario.",
+         k="gastos anuales irregulares predial refrendo tenencia aguinaldo presupuesto calendario apartar ahorro claude ia 2027",
+         seo_title="Prompts para tu plan de gastos anuales 2027 con Claude · El Plan Que Falta",
+         seo_desc="Cinco prompts para armar con Claude la lista de tus gastos del año, cuánto apartar al mes y avisos en tu calendario antes de cada pago fuerte."),
+]
+PCATS = list(dict.fromkeys(p["cat"] for p in PROMPTS))
+PCARDS = "\n".join(
+    hcard(f"/herramientas/prompts/{p['slug']}/", p["cat"], "Prompts", p["img"], p["alt"], p["titulo"], p["desc"], "Ver los prompts", k=p["k"])
+    for p in PROMPTS)
+CAT_BTNS = '<button type="button" aria-pressed="true" data-cat="">Todos</button>\n' + "\n".join(
+    f'<button type="button" aria-pressed="false" data-cat="{html.escape(c)}">{html.escape(c)}</button>' for c in PCATS)
+
+
+def prompt_txt(m):
+    """Escapa el prompt tal cual y resalta lo que va entre corchetes (lo llena el lector)."""
+    t = html.escape(html.unescape(m.group(2)), quote=False)
+    t = re.sub(r"\$?\[[^\]\n]+\]", lambda x: f'<span class="llena">{x.group(0)}</span>', t)
+    return m.group(1) + t + "</pre>"
+
+
+herr = head("Herramientas y prompts gratis · El Plan Que Falta",
+            "Calculadoras, comparador de tarjetas, test de perfil de inversor y prompts para ordenar tu dinero con IA. Gratis y sin registro.",
             "/herramientas/") + nav("herramientas") + f"""<main>
 <section class="kit">
 <div class="wrap">
 <div class="cabeza">
 <span class="insignia">Gratis y sin registro</span>
 <h1>Tus <span class="dorado">Herramientas</span></h1>
-<p class="sub">Calculadoras, tests y recursos para que hagas la cuenta con tus números. Ves tu resultado al momento.</p>
+<p class="sub">Calculadoras, tests y prompts para que hagas la cuenta con tus números.</p>
+<div class="secciones" role="tablist" aria-label="Sección">
+<button type="button" role="tab" id="t-herr" aria-controls="sec-herr" aria-selected="true" data-sec="herr">Herramientas</button>
+<button type="button" role="tab" id="t-prompts" aria-controls="sec-prompts" aria-selected="false" data-sec="prompts">Prompts</button>
+</div>
+</div>
+
+<div class="seccion" id="sec-herr" role="tabpanel" aria-labelledby="t-herr">
 <div class="pestanas" role="tablist" aria-label="Tipo de herramienta">
 <button type="button" role="tab" aria-selected="true" data-tab="calc">Calculadoras y tests</button>
 <button type="button" role="tab" aria-selected="false" data-tab="rec">Recursos</button>
@@ -257,11 +290,23 @@ herr = head("Herramientas gratis · El Plan Que Falta",
 <label class="oculto" for="buscar">Buscar herramienta</label>
 <input class="buscar" id="buscar" type="search" placeholder="Busca: tarjetas, retiro, inversión...">
 </div>
+
+<div class="seccion" id="sec-prompts" role="tabpanel" aria-labelledby="t-prompts" hidden>
+<label class="oculto" for="buscar-p">Buscar prompt</label>
+<input class="buscar" id="buscar-p" type="search" placeholder="Busca: gastos, aguinaldo, calendario...">
+<div class="cats" aria-label="Categorías">
+{CAT_BTNS}
+</div>
+</div>
+
 <div class="rejilla" id="rejilla">
 {HCARDS}
 </div>
+<div class="rejilla" id="rejilla-p" hidden>
+{PCARDS}
+</div>
 <p class="vacio" id="vacio">No encontré nada con esa búsqueda.</p>
-<p class="pronto">Próximamente: descargables.</p>
+<p class="pronto" id="pronto">Próximamente: descargables.</p>
 <div class="caja-cta">
 <h2>¿Quieres esto en tu correo?</h2>
 <p>Cada martes: las noticias de dinero que sí te pegan en el bolsillo, las tasas de la semana y una cosa concreta para hacer.</p>
@@ -272,18 +317,33 @@ herr = head("Herramientas gratis · El Plan Que Falta",
 </main>
 """ + FOOT + """<script>
 (function () {
-  var tab = 'calc', q = '';
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); }
+  var sec = 'herr', tab = 'calc', q = '', cat = '', qp = '';
   var cards = [].slice.call(document.querySelectorAll('#rejilla .tarjeta'));
-  var vacio = document.getElementById('vacio');
+  var pcards = [].slice.call(document.querySelectorAll('#rejilla-p .tarjeta'));
+  var vacio = document.getElementById('vacio'), pronto = document.getElementById('pronto');
+  function coincide(c, t) { return !t || norm(c.textContent + ' ' + (c.dataset.k || '')).indexOf(t) !== -1; }
   function pinta() {
     var n = 0;
-    cards.forEach(function (c) {
-      var ok = (q ? true : c.dataset.cat === tab) && (c.textContent + ' ' + (c.dataset.k || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) !== -1;
-      c.style.display = ok ? '' : 'none';
-      if (ok) n++;
-    });
+    if (sec === 'herr') {
+      cards.forEach(function (c) { var ok = (q ? true : c.dataset.cat === tab) && coincide(c, q); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    } else {
+      pcards.forEach(function (c) { var ok = (!cat || c.dataset.cat === cat) && coincide(c, qp); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    }
     vacio.style.display = n ? 'none' : 'block';
   }
+  function abre(s, cambiaHash) {
+    sec = s;
+    document.querySelectorAll('.secciones button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.sec === s ? 'true' : 'false'); });
+    document.getElementById('sec-herr').hidden = s !== 'herr';
+    document.getElementById('rejilla').hidden = s !== 'herr';
+    document.getElementById('sec-prompts').hidden = s !== 'prompts';
+    document.getElementById('rejilla-p').hidden = s !== 'prompts';
+    pronto.style.display = s === 'herr' ? '' : 'none';
+    if (cambiaHash && history.replaceState) history.replaceState(null, '', s === 'prompts' ? '#prompts' : location.pathname);
+    pinta();
+  }
+  document.querySelectorAll('.secciones button').forEach(function (b) { b.addEventListener('click', function () { abre(b.dataset.sec, true); }); });
   document.querySelectorAll('.pestanas button').forEach(function (b) {
     b.addEventListener('click', function () {
       tab = b.dataset.tab;
@@ -291,8 +351,17 @@ herr = head("Herramientas gratis · El Plan Que Falta",
       pinta();
     });
   });
-  document.getElementById('buscar').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); pinta(); });
-  pinta();
+  document.querySelectorAll('.cats button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cat = b.dataset.cat;
+      document.querySelectorAll('.cats button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      pinta();
+    });
+  });
+  document.getElementById('buscar').addEventListener('input', function (e) { q = norm(e.target.value.trim()); pinta(); });
+  document.getElementById('buscar-p').addEventListener('input', function (e) { qp = norm(e.target.value.trim()); pinta(); });
+  window.addEventListener('hashchange', function () { abre(location.hash === '#prompts' ? 'prompts' : 'herr', false); });
+  abre(location.hash === '#prompts' ? 'prompts' : 'herr', false);
 })();
 </script>
 """ + END
@@ -593,6 +662,14 @@ for slug, title, desc in TOOLS:
     (out / "index.html").write_text(head(title, desc, f"/herramientas/{slug}/") + nav("herramientas") + body + FOOT + END, encoding="utf-8")
     shutil.copy(HERE / "tools" / f"{slug}.calc.mjs", out / "calc.mjs")
 
+# ---------- Páginas de prompts ----------
+for p in PROMPTS:
+    body = (HERE / "prompts" / f"{p['slug']}.html").read_text(encoding="utf-8")
+    body = re.sub(r'(<pre class="txt">)(.*?)</pre>', prompt_txt, body, flags=re.S)
+    out = PUB / "herramientas" / "prompts" / p["slug"]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(head(p["seo_title"], p["seo_desc"], f"/herramientas/prompts/{p['slug']}/") + nav("herramientas") + body + FOOT + END, encoding="utf-8")
+
 # ---------- Comparador de tarjetas (cuerpo en tools/tarjetas.html, interfaz en tools/tarjetas.app.mjs) ----------
 tj = head("¿Qué tarjeta de crédito te conviene más? | Comparador de tarjetas en México 2026",
           "Tres datos y ves qué tarjetas de crédito te regresan más dinero al año en México, con topes, anualidades, membresías e IVA ya descontados. 103 tarjetas revisadas.",
@@ -621,4 +698,6 @@ for f in (HERE / "videos").glob("testimonio-*"):
     shutil.copy(f, PUB / "videos" / f.name)
 for n in ("h-tarjetas", "h-libertad", "h-perfil", "h-reto", "h-sat"):
     shutil.copy(HERE / "assets" / f"{n}.jpg", PUB / "img" / f"{n}.jpg")
+for p in PROMPTS:
+    shutil.copy(HERE / "assets" / p["img"], PUB / "img" / p["img"])
 print("listo")
