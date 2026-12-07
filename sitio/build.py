@@ -247,10 +247,10 @@ PROMPTS = [
     dict(slug="gastos-anuales", cat="Gastos y presupuesto", img="p-gastos-anuales.jpg",
          alt="Calendario de escritorio con hojas color crema junto a monedas doradas, en fondo verde oscuro",
          titulo="Que los gastos del año no te agarren sin dinero",
-         desc="5 pasos con Claude para armar tu plan de gastos anuales de 2027 y dejarlo en tu calendario.",
+         desc="Un solo prompt para armar con Claude tu plan de gastos anuales de 2027 y dejarlo en tu calendario.",
          k="gastos anuales irregulares predial refrendo tenencia aguinaldo presupuesto calendario apartar ahorro claude ia 2027",
          seo_title="Prompts para tu plan de gastos anuales 2027 con Claude · El Plan Que Falta",
-         seo_desc="Cinco prompts para armar con Claude la lista de tus gastos del año, cuánto apartar al mes y avisos en tu calendario antes de cada pago fuerte."),
+         seo_desc="Un prompt para armar con Claude la lista de tus gastos del año, cuánto apartar al mes y avisos en tu calendario antes de cada pago fuerte."),
 ]
 PCATS = list(dict.fromkeys(p["cat"] for p in PROMPTS))
 PCARDS = "\n".join(
