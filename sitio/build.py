@@ -130,6 +130,10 @@ END = "</body>\n</html>\n"
 # <!-- PIE -->, sin merge tags) en site/ediciones/<fecha>.html, la portada en assets/portada-<fecha>.jpg y añade su entrada aquí.
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 EDICIONES = [
+    dict(fecha="2026-12-08", titulo="Seguros médicos: por qué podrían subir hasta 52%",
+         ademas="lo que aún puedes deducir antes del 31, las tasas de la semana, cómo agendar tus gastos anuales con IA y tu Buzón Tributario.",
+         alt="Estetoscopio de latón junto a una pila de monedas doradas, en fondo verde oscuro",
+         desc="por qué la AMIS calcula que la reforma subiría los seguros de gastos médicos de 24% a 52%, lo que aún puedes deducir antes del 31, las tasas de la semana y cómo agendar tus gastos anuales con IA."),
     dict(fecha="2026-11-24", titulo="La bolsa cayó y rebotó: cómo aprovechar las bajas",
          ademas="el dólar arriba de 19, las tasas de la semana y una calculadora de PPR para ver cuánto te regresa el SAT.",
          alt="Figura de toro de latón junto a tres pilas de monedas doradas que crecen de izquierda a derecha, en fondo verde oscuro",
